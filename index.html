@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タイムトラベルさんぽ ｜ もうすぐ、なにかが届きます</title>
+<meta name="description" content="小さなロボット「ふみ」から、なぜかあなたのスマホにだけ届く便り。さいしょの便りは、2027年1月1日 0:10。">
+<link rel="icon" href="avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:40px 20px;background:#fbe3df;color:#4b2f35;font:500 16px/1.9 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+main{position:relative;z-index:1;max-width:560px;text-align:center}
+h1,h2{font-family:"Kiwi Maru","Zen Maru Gothic",serif;font-weight:500;line-height:1.4;margin:0}
+h1{font-size:clamp(29px,7vw,46px)}h1 span{display:inline-block}
+h2{font-size:21px;margin-bottom:8px}
+p{margin:0;word-break:auto-phrase}
+img{width:132px;height:132px;border-radius:50%;border:6px solid #f9d3d2;object-fit:cover}
+.sub{color:#b93a58;font-weight:700;margin:14px 0 2px}
+.date{display:inline-block;margin:20px 0 40px;padding:8px 26px;border-radius:99px;background:#b93a58;color:#fff;font-weight:700}
+.about{background:#fffdfc;border-radius:26px;padding:28px clamp(20px,5vw,40px)}
+.small{font-size:14px;color:#7d5a60;margin-top:12px}
+.petals{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.petals i{position:absolute;top:-30px;width:15px;height:15px;background:#fff6f4;border-radius:85% 8% 85% 45%;animation:fall 21s linear infinite}
+@keyframes fall{to{transform:translate(90px,108vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){.petals{display:none}}
+</style>
+</head>
+<body>
+<div class="petals" aria-hidden="true"><i style="left:8%"></i><i style="left:28%;animation-delay:-8s"></i><i style="left:52%;animation-delay:-15s"></i><i style="left:71%;animation-delay:-4s"></i><i style="left:90%;animation-delay:-12s"></i></div>
+<main>
+<img src="avatar.png" alt="ふみ" width="132" height="132">
+<p class="sub">タイムトラベルさんぽ</p>
+<h1><span>もうすぐ、</span><span>なにかが届きます。</span></h1>
+<p class="date">さいしょの便りは 2027年1月1日 0:10</p>
+<section class="about"><h2>ふみって、だれ？</h2>
+<p>フェルトでできた、小さなロボットです。身長は約1メートル。</p>
+<p>圏外のはずなのに、なぜか「あなた」にだけ、写真とことばが届きます。</p>
+<p class="small">画像はAIによるイメージです。</p></section>
+</main>
+</body></html>
