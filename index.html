@@ -3,41 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>タイムトラベルさんぽ ｜ もうすぐ、なにかが届きます</title>
-<meta name="description" content="小さなロボット「ふみ」から、なぜかあなたのスマホにだけ届く便り。さいしょの便りは、2027年1月1日 0:10。">
+<title>タイムトラベルさんぽ ｜ ふみから届く、ふしぎな便り</title>
+<meta name="description" content="どこかに迷いこんだ小さなロボット「ふみ」から、なぜかあなたのスマホにだけ届く旅の投稿。360°写真でいっしょにおさんぽできます。">
 <link rel="icon" href="avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;padding:40px 20px;background:#fbe3df;color:#4b2f35;font:500 16px/1.9 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
-main{position:relative;z-index:1;max-width:560px;text-align:center}
-h1,h2{font-family:"Kiwi Maru","Zen Maru Gothic",serif;font-weight:500;line-height:1.4;margin:0}
-h1{font-size:clamp(29px,7vw,46px)}h1 span{display:inline-block}
-h2{font-size:21px;margin-bottom:8px}
-p{margin:0;word-break:auto-phrase}
-img{width:132px;height:132px;border-radius:50%;border:6px solid #f9d3d2;object-fit:cover}
-.sub{color:#b93a58;font-weight:700;margin:14px 0 2px}
-.date{display:inline-block;margin:20px 0 40px;padding:8px 26px;border-radius:99px;background:#b93a58;color:#fff;font-weight:700}
-.about{background:#fffdfc;border-radius:26px;padding:28px clamp(20px,5vw,40px)}
-.small{font-size:14px;color:#7d5a60;margin-top:12px}
-.petals{position:fixed;inset:0;overflow:hidden;pointer-events:none}
-.petals i{position:absolute;top:-30px;width:15px;height:15px;background:#fff6f4;border-radius:85% 8% 85% 45%;animation:fall 21s linear infinite}
+:root{color-scheme:light;--bg:#fbe3df;--bg2:#f6cfcb;--ink:#4b2f35;--sub:#7d5a60;--card:#fffdfc;--line:#efcfcb;--pink:#ee9f95;--petal:#f9d3d2;--rose:#b93a58;--leaf:#4c7549;--leaf2:#dfebcf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.9 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Kiwi Maru","Zen Maru Gothic",serif;font-weight:500;line-height:1.35;text-wrap:balance;margin:0}
+p{margin:0;word-break:auto-phrase}h1,h2,.t{word-break:auto-phrase}.nb{display:inline-block}a{color:inherit}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px;border-radius:12px}
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:clamp(24px,5vw,60px) max(4vw,16px) 70px;display:grid;gap:clamp(44px,6vw,72px)}
+.petals{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.petals i{position:absolute;top:-30px;width:15px;height:15px;background:#fff6f4;border-radius:85% 8% 85% 45%;animation:fall linear infinite}
 @keyframes fall{to{transform:translate(90px,108vh) rotate(420deg)}}
-@media (prefers-reduced-motion:reduce){.petals{display:none}}
+@media (prefers-reduced-motion:reduce){.petals{display:none}*{transition:none!important}}
+/* 最初の画面 */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,52px);align-items:center}
+.hero h1{font-size:clamp(34px,5.4vw,60px)}
+.hero .lead{margin:14px 0 22px;font-size:clamp(16px,1.6vw,18px)}
+.sub{color:var(--rose);font-weight:700;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:6px 26px;border-radius:99px;background:var(--rose);color:#fff;font-weight:700;text-decoration:none}
+.btn.b{background:var(--card);color:var(--ink)}
+.btn:hover{filter:brightness(1.07)}
+.pola{display:block;position:relative;background:var(--card);border-radius:14px;padding:14px 14px 18px;text-decoration:none;box-shadow:0 22px 44px -24px #b4606acc;transition:rotate .25s,translate .25s}
+.pola img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--petal)}
+.pola .d{display:block;font-size:13px;color:var(--sub);font-weight:700;margin-top:10px;line-height:1.5}
+.pola .t{display:block;font:500 20px/1.4 "Kiwi Maru",serif;text-wrap:balance}
+.hero .pola{rotate:2deg}.hero .pola .t{font-size:27px}
+.pola:hover{rotate:0deg;translate:0 -4px}
+.pola::before,.tape::before{content:"";position:absolute;z-index:1;top:-12px;left:50%;width:118px;height:27px;translate:-50% 0;rotate:-3deg;background:repeating-linear-gradient(90deg,#ffffff70 0 9px,transparent 9px 18px),repeating-linear-gradient(0deg,#ffffff70 0 9px,transparent 9px 18px),#ee9f95cc}
+.new{position:absolute;right:24px;top:24px;background:var(--rose);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:1px 14px}
+@media (max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+/* 地図 */
+h2{font-size:clamp(25px,3vw,34px)}
+.note{color:var(--sub);font-size:15px;margin-top:4px}
+.map{margin-top:16px;background:var(--leaf2);border-radius:26px;overflow-x:auto;scrollbar-width:thin}
+.map svg{display:block;width:100%;min-width:860px;height:auto}
+.map .stop{cursor:pointer}.map .stop:hover circle.dot,.map .stop:focus circle.dot{fill:#f9d3d2}
+.map .stop:focus{outline:none}.map .stop:focus-visible circle.hit{stroke:#b93a58;stroke-width:3}
+.picked{margin-top:14px}.picked h3{margin:0;font-size:17px}
+.mini{margin:8px -4px 0;padding:4px 4px 12px;display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;list-style:none}
+.mini li{flex:none}.mini a{display:flex;flex-direction:column;width:124px;background:#fffdfc;border-radius:16px;padding:6px 6px 8px;text-decoration:none;color:var(--ink,#4b2f35);box-shadow:0 6px 14px -10px #4b2f3566}
+.mini a:hover{background:#f9d3d2}.mini img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px}
+.mini small{font-size:11.5px;color:#7d5a60;font-weight:700;margin-top:5px;line-height:1.3}.mini b{font-size:13px;line-height:1.35}
+.spots{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}.spots button{font:inherit;font-size:14px;font-weight:700;color:var(--ink,#4b2f35);background:#fffdfc;border:0;border-radius:99px;min-height:40px;padding:4px 16px;cursor:pointer}.spots button:hover,.spots button[aria-pressed=true]{background:#b93a58;color:#fff}
+.maphint{font-size:14px;color:var(--sub,#7d5a60);margin:8px 0 0}
+.km{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:12px;color:var(--sub)}
+.km b{color:var(--ink);font-size:20px}
+/* 一覧 */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:34px 24px;margin-top:30px;padding:0;list-style:none}
+.list li:nth-child(odd) .pola{rotate:-1.2deg}.list li:nth-child(3n) .pola{rotate:1.4deg}.list .pola:hover{rotate:0deg}
+/* ふみについて */
+.about{position:relative;background:var(--card) radial-gradient(circle,#f3dad7 1.2px,transparent 1.6px) 0 0/22px 22px;border-radius:26px;padding:clamp(34px,5vw,54px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
+.about>img{width:150px;height:150px;border-radius:50%;border:6px solid var(--petal);object-fit:cover}
+.about p+p{margin-top:.8em}
+.small{font-size:14px;color:var(--sub)}
+@media (max-width:620px){.about{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<div class="petals" aria-hidden="true"><i style="left:8%"></i><i style="left:28%;animation-delay:-8s"></i><i style="left:52%;animation-delay:-15s"></i><i style="left:71%;animation-delay:-4s"></i><i style="left:90%;animation-delay:-12s"></i></div>
-<main>
-<img src="avatar.png" alt="ふみ" width="132" height="132">
-<p class="sub">タイムトラベルさんぽ</p>
-<h1><span>もうすぐ、</span><span>なにかが届きます。</span></h1>
-<p class="date">さいしょの便りは 2027年1月1日 0:10</p>
-<section class="about"><h2>ふみって、だれ？</h2>
-<p>フェルトでできた、小さなロボットです。身長は約1メートル。</p>
-<p>圏外のはずなのに、なぜか「あなた」にだけ、写真とことばが届きます。</p>
-<p class="small">画像はAIによるイメージです。</p></section>
-</main>
+<main id="app"></main>
+<script>
+const DATA = {"posts": [{"id": "day01-1", "date": "1月1日", "clock": "0:10", "place": "？？？", "title": "ここ、どこ？", "day": 1}], "map": null};
+const NS="http://www.w3.org/2000/svg";
+function h(t,a,...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a||{}))if(v!=null)x==="class"?e.className=v:e.setAttribute(x,v);e.append(...k.flat().filter(c=>c!=null));return e}
+function s(t,a,...k){const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);e.append(...k);return e}
+const flower=r=>{const g=s("g",{transform:`scale(${r/12})`});for(let i=0;i<5;i++)g.append(s("ellipse",{cx:0,cy:-6.4,rx:4.9,ry:5.4,fill:"#ee9f95",transform:`rotate(${i*72})`}));g.append(s("circle",{r:2.6,fill:"#fffdfc",stroke:"#cf4527","stroke-width":1.3}));return g};
+const P=DATA.posts, last=P[P.length-1], num=n=>Number(n).toLocaleString("ja-JP");
+const card=(p,isNew)=>h("a",{class:"pola",href:`posts/${p.id}/`},h("img",{src:`posts/${p.id}/thumb.jpg`,alt:"",loading:isNew?"eager":"lazy",width:480,height:480}),isNew?h("span",{class:"new"},"いちばん新しい便り"):null,h("span",{class:"d"},`${p.date} ${p.clock} ・ ${p.place}`),h("span",{class:"t"},p.title));
+/* 旅の地図：歩いたところだけを描く（この先の町は、データにも入れない） */
+function map(){
+  const M=DATA.map, g=s("svg",{viewBox:"0 0 1000 270",role:"img","aria-label":`旅の地図。いま${M.here.name}のあたり`});
+  const cloud=(x,y,k)=>s("g",{transform:`translate(${x} ${y}) scale(${k})`,fill:"#fffdfc",opacity:.85},s("ellipse",{cx:0,cy:0,rx:46,ry:17}),s("circle",{cx:-16,cy:-11,r:17}),s("circle",{cx:12,cy:-15,r:21}));
+  const x0=M.here.x;
+  g.append(s("path",{d:"M0 236 Q60 212 120 236 T240 236 T360 236 T480 236 T600 236 T720 236 T840 236 T960 236 T1080 236 V270 H0Z",fill:"#cfe0ba"}));
+  for(const [x,y,k] of [[70,60,1.1],[170,150,1.2],[290,80,1],[390,170,1.2],[500,80,1.1],[610,190,1],[690,60,1.1],[800,95,.8]]) if(x<x0-110) g.append(cloud(x,y,k));
+  if(x0>320) g.append(s("text",{x:Math.max(120,x0-215),y:152,"text-anchor":"middle","font-size":20,fill:"#4c7549","font-family":"Klee One","font-weight":600},"この先は、まだ雲のなか…"));
+  g.append(s("path",{d:`M${x0} ${M.here.y} q-60 -34 -130 4`,fill:"none",stroke:"#fffdfc","stroke-width":5,"stroke-linecap":"round","stroke-dasharray":"0.1 13"}));
+  if(M.path.length>1) g.append(s("path",{d:"M"+M.path.map(p=>p.join(" ")).join("L"),fill:"none",stroke:"#b93a58","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  M.cities.forEach((c,i)=>{g.append(s("circle",{cx:c.x,cy:c.y,r:6.5,fill:"#fffdfc",stroke:"#b93a58","stroke-width":3}));
+    g.append(s("text",{x:Math.min(950,c.x),y:c.y+(i%2?-18:32),"text-anchor":"middle","font-size":18,"font-weight":700,fill:"#4b2f35","font-family":"Zen Maru Gothic"},c.name))});
+  [...(M.stops||[])].sort((a,b)=>a.city-b.city).forEach(st=>{   /* 町の点を上にのせる */
+    const n=st.ids.length, lab=`${st.name}で届いた便り（${n}通）`;
+    const k=s("g",{class:"stop",tabindex:0,role:"button","aria-label":lab},s("title",{},lab),
+      s("circle",{class:"hit",cx:st.x,cy:st.y,r:st.city?16:11,fill:"transparent"}),
+      s("circle",{class:"dot",cx:st.x,cy:st.y,r:st.city?5:3.6,fill:"#fffdfc",stroke:"#b93a58","stroke-width":2}));
+    const go=()=>pick(st); k.addEventListener("click",go); k.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
+    g.append(k)});
+  const f=s("g",{transform:`translate(${x0} ${M.here.y-4})`,"pointer-events":"none"},flower(19));g.append(f);
+  return g;
+}
+/* 地図の点を押したとき：1通ならその便りへ、何通もあれば地図の下に並べる */
+const picked=h("div",{class:"picked","aria-live":"polite"});
+function pick(st){
+  const ps=st.ids.map(id=>P.find(p=>p.id===id)).filter(Boolean);
+
+  document.querySelectorAll(".spots button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===st.name));
+  picked.replaceChildren(h("h3",{},`${st.name}で届いた便り（${ps.length}通）`),h("ol",{class:"mini"},ps.map(p=>h("li",{},h("a",{href:`posts/${p.id}/`},h("img",{src:`posts/${p.id}/thumb.jpg`,alt:"",loading:"lazy",width:112,height:112}),h("small",{},p.date),h("b",{},p.title))))));
+  picked.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+const about=h("section",{class:"about tape"},h("img",{src:"avatar.png",alt:"ふみ",width:150,height:150}),h("div",{},h("h2",{},"ふみって、だれ？"),
+  h("p",{style:"margin-top:10px"},"現代から来た、フェルトでできた小さなロボットです。身長は約1メートル。気がついたら、知らない場所にいました。"),
+  h("p",{},"圏外なのに、なぜか「あなた」にだけ写真とことばが届きます。"),
+  h("p",{class:"small"},"画像はすべて、AIによるイメージです。物語はフィクションですが、出てくる歴史の話は資料で調べ、どこまで本当かを「ふみのしらべ帖」に出典つきで書いています。")));
+const app=document.getElementById("app");
+if(!P.length) app.append(h("section",{class:"hero"},h("div",{},h("p",{class:"sub"},"タイムトラベルさんぽ"),h("h1",{},"もうすぐ、なにかが届きます。"),h("p",{class:"lead"},"さいしょの便りは、2027年1月1日 0:10。"))),about);
+else{
+  app.append(h("section",{class:"hero"},h("div",{},h("p",{class:"sub"},"ふしぎな便り"),h("h1",{},h("span",{class:"nb"},"タイムトラベル"),h("span",{class:"nb"},"さんぽ")),
+    h("p",{class:"lead"},"どこかに迷いこんだ、小さなロボットのふみ。圏外のはずなのに、なぜかあなたにだけ、旅の便りが届きます。"),
+    h("div",{class:"btns"},h("a",{class:"btn",href:`posts/${P[0].id}/`},"はじめから読む"),h("a",{class:"btn b",href:"#list"},"届いた便りを見る"))),card(last,true)));
+  const box=DATA.map&&h("div",{class:"map",tabindex:0,role:"region","aria-label":"旅の地図（横に動かせます）"},map());
+  if(box) app.append(h("section",{},h("h2",{},"旅の地図"),h("p",{class:"note"},"ふみが歩いたところだけ、地図にあらわれます。"),box,h("p",{class:"maphint"},"地図の点か、下のボタンを押すと、そこで届いた便りが見られます。"),h("ul",{class:"spots"},(DATA.map.stops||[]).map(st=>h("li",{},Object.assign(h("button",{type:"button","data-k":st.name,"aria-pressed":"false"},`${st.name}（${st.ids.length}通）`),{onclick:()=>pick(st)})))),picked,h("div",{class:"km"},h("span",{},"いま ",h("b",{},DATA.map.here.name)),h("span",{},"歩いた距離 ",h("b",{},`${num(DATA.map.km)}km`)))));
+  app.append(h("section",{id:"list"},h("h2",{},"届いた便り"),h("ul",{class:"list"},[...P].reverse().map(p=>h("li",{},card(p))))),about);
+  if(box) box.scrollLeft=DATA.map.here.x/1000*box.scrollWidth-box.clientWidth/2;
+}
+document.body.prepend(h("div",{class:"petals","aria-hidden":"true"},[6,19,34,48,63,77,92].map((x,i)=>h("i",{style:`left:${x}%;animation-duration:${17+i*5%13}s;animation-delay:-${i*4}s;scale:${.7+i%3*.25}`}))));
+</script>
 </body></html>
