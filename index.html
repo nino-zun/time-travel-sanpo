@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>タイムトラベルさんぽ ｜ ふみから届く、ふしぎな便り</title>
-<meta name="description" content="どこかに迷いこんだ小さなロボット「ふみ」から、なぜかあなたのスマホにだけ届く旅の投稿。360°写真でいっしょにおさんぽできます。">
+<title>タイムトラベルさんぽ ｜ ふみから届く、1300年前の旅だより</title>
+<meta name="description" content="唐の長安に迷いこんだ小さなロボット「ふみ」から、なぜかあなたのスマホにだけ届く旅の投稿。360°写真でいっしょにおさんぽできます。">
 <link rel="icon" href="avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -68,7 +68,7 @@ h2{font-size:clamp(25px,3vw,34px)}
 <body>
 <main id="app"></main>
 <script>
-const DATA = {"posts": [{"id": "day01-1", "date": "1月1日", "clock": "0:10", "place": "？？？", "title": "ここ、どこ？", "day": 1}], "map": null};
+const DATA = {"posts": [{"id": "day01-1", "date": "1月1日", "clock": "0:10", "place": "？？？", "title": "ここ、どこ？", "day": 1}, {"id": "day01-2", "date": "1月1日", "clock": "6:00", "place": "唐の都・長安", "title": "西のほうから", "day": 1}], "map": {"stops": [{"name": "長安", "ids": ["day01-1", "day01-2"], "city": true, "x": 956.7, "y": 189.7}], "path": [[956.7, 189.7]], "cities": [{"name": "長安", "x": 956.7, "y": 189.7}], "here": {"name": "長安", "x": 956.7, "y": 189.7}, "km": 0}};
 const NS="http://www.w3.org/2000/svg";
 function h(t,a,...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a||{}))if(v!=null)x==="class"?e.className=v:e.setAttribute(x,v);e.append(...k.flat().filter(c=>c!=null));return e}
 function s(t,a,...k){const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);e.append(...k);return e}
@@ -107,14 +107,14 @@ function pick(st){
   picked.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 const about=h("section",{class:"about tape"},h("img",{src:"avatar.png",alt:"ふみ",width:150,height:150}),h("div",{},h("h2",{},"ふみって、だれ？"),
-  h("p",{style:"margin-top:10px"},"現代から来た、フェルトでできた小さなロボットです。身長は約1メートル。気がついたら、知らない場所にいました。"),
+  h("p",{style:"margin-top:10px"},"現代から来た、フェルトでできた小さなロボットです。身長は約1メートル。気がついたら、1300年前の唐の都・長安にいました。"),
   h("p",{},"圏外なのに、なぜか「あなた」にだけ写真とことばが届きます。"),
   h("p",{class:"small"},"画像はすべて、AIによるイメージです。物語はフィクションですが、出てくる歴史の話は資料で調べ、どこまで本当かを「ふみのしらべ帖」に出典つきで書いています。")));
 const app=document.getElementById("app");
 if(!P.length) app.append(h("section",{class:"hero"},h("div",{},h("p",{class:"sub"},"タイムトラベルさんぽ"),h("h1",{},"もうすぐ、なにかが届きます。"),h("p",{class:"lead"},"さいしょの便りは、2027年1月1日 0:10。"))),about);
 else{
-  app.append(h("section",{class:"hero"},h("div",{},h("p",{class:"sub"},"ふしぎな便り"),h("h1",{},h("span",{class:"nb"},"タイムトラベル"),h("span",{class:"nb"},"さんぽ")),
-    h("p",{class:"lead"},"どこかに迷いこんだ、小さなロボットのふみ。圏外のはずなのに、なぜかあなたにだけ、旅の便りが届きます。"),
+  app.append(h("section",{class:"hero"},h("div",{},h("p",{class:"sub"},"シルクロード編"),h("h1",{},h("span",{class:"nb"},"タイムトラベル"),h("span",{class:"nb"},"さんぽ")),
+    h("p",{class:"lead"},"1300年前の世界に迷いこんだ、小さなロボットのふみ。圏外のはずなのに、なぜかあなたにだけ、旅の便りが届きます。"),
     h("div",{class:"btns"},h("a",{class:"btn",href:`posts/${P[0].id}/`},"はじめから読む"),h("a",{class:"btn b",href:"#list"},"届いた便りを見る"))),card(last,true)));
   const box=DATA.map&&h("div",{class:"map",tabindex:0,role:"region","aria-label":"旅の地図（横に動かせます）"},map());
   if(box) app.append(h("section",{},h("h2",{},"旅の地図"),h("p",{class:"note"},"ふみが歩いたところだけ、地図にあらわれます。"),box,h("p",{class:"maphint"},"地図の点か、下のボタンを押すと、そこで届いた便りが見られます。"),h("ul",{class:"spots"},(DATA.map.stops||[]).map(st=>h("li",{},Object.assign(h("button",{type:"button","data-k":st.name,"aria-pressed":"false"},`${st.name}（${st.ids.length}通）`),{onclick:()=>pick(st)})))),picked,h("div",{class:"km"},h("span",{},"いま ",h("b",{},DATA.map.here.name)),h("span",{},"歩いた距離 ",h("b",{},`${num(DATA.map.km)}km`)))));
