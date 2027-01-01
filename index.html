@@ -57,6 +57,14 @@ h2{font-size:clamp(25px,3vw,34px)}
 /* 一覧 */
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:34px 24px;margin-top:30px;padding:0;list-style:none}
 .list li:nth-child(odd) .pola{rotate:-1.2deg}.list li:nth-child(3n) .pola{rotate:1.4deg}.list .pola:hover{rotate:0deg}
+.list.big{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:760px){.list.big{grid-template-columns:minmax(0,1fr)}}
+.pasth{font-size:21px;margin-top:44px}
+.past{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 6px),165px),1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none}
+.past a{display:flex;flex-direction:column;height:100%;background:var(--card);border-radius:16px;padding:8px 8px 12px;text-decoration:none;box-shadow:0 12px 24px -18px #b4606acc}
+.past a:hover{background:var(--petal)}.past img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--petal)}
+.past .d{font-size:12px;font-weight:700;color:var(--sub);line-height:1.4;margin-top:8px}.past .t{font:500 16px/1.4 "Kiwi Maru",serif;margin-top:2px}
+.morebox{text-align:center;margin-top:24px}.morebox .btn{border:0;font:inherit;font-weight:700;cursor:pointer}
 /* ふみについて */
 .about{position:relative;background:var(--card) radial-gradient(circle,#f3dad7 1.2px,transparent 1.6px) 0 0/22px 22px;border-radius:26px;padding:clamp(34px,5vw,54px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:start}
 .about>img{width:150px;height:150px;border-radius:50%;border:6px solid var(--petal);object-fit:cover}
@@ -75,6 +83,25 @@ function s(t,a,...k){const e=document.createElementNS(NS,t);for(const x in a)e.s
 const flower=r=>{const g=s("g",{transform:`scale(${r/12})`});for(let i=0;i<5;i++)g.append(s("ellipse",{cx:0,cy:-6.4,rx:4.9,ry:5.4,fill:"#ee9f95",transform:`rotate(${i*72})`}));g.append(s("circle",{r:2.6,fill:"#fffdfc",stroke:"#cf4527","stroke-width":1.3}));return g};
 const P=DATA.posts, last=P[P.length-1], num=n=>Number(n).toLocaleString("ja-JP");
 const card=(p,isNew)=>h("a",{class:"pola",href:`posts/${p.id}/`},h("img",{src:`posts/${p.id}/thumb.jpg`,alt:"",loading:isNew?"eager":"lazy",width:480,height:480}),isNew?h("span",{class:"new"},"いちばん新しい便り"):null,h("span",{class:"d"},`${p.date} ${p.clock} ・ ${p.place}`),h("span",{class:"t"},p.title));
+/* 町の名前の置き場所：花・町の点・道・ほかの名前に、重ならない所を選ぶ。いまの町・出発の町・便りの多い町を先に置き、近くに空きがない名前は出さない（点は押せる） */
+function labels(M){
+  const over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  const around=(x,y,r)=>[x-r,y-r,x+r,y+r], hx=M.here.x, hy=M.here.y-4;
+  const block=[[around(hx,hy,21),9],...M.cities.map(c=>[around(c.x,c.y,9),5])], road=[];
+  M.path.slice(1).forEach((b,i)=>{const a=M.path[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let k=0;k<=n;k++)road.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])});
+  const C=M.cities, mail=c=>((M.stops||[]).find(t=>t.city&&t.name===c.name)||{ids:[]}).ids.length;
+  const rank=c=>c===C[C.length-1]?999:c===C[0]?998:mail(c);
+  return [...C].reverse().sort((a,b)=>rank(b)-rank(a)).map(c=>{
+    const w=c.name.length*18+4; let best;
+    for(const [far,d] of [[0,0],[1,14]]) for(const [dx,dy,pen] of [[0,1,0],[0,-1,1],[1,0,6],[-1,0,6],[.6,1,4],[-.6,1,4],[.6,-1,4],[-.6,-1,4]]){
+      const cx=Math.max(w/2+6,Math.min(994-w/2,c.x+dx*(dy?w/2:w/2+14+d))), cy=c.y+(dy?dy*(24+d):0), r=[cx-w/2,cy-10,cx+w/2,cy+10];
+      if(r[1]<4||r[3]>262) continue;
+      let cost=pen+far*14, hit=0; for(const [q,k] of block){const o=over(r,q); hit+=o; cost+=o*k} for(const q of road) if(q[0]>r[0]&&q[0]<r[2]&&q[1]>r[1]&&q[1]<r[3]) cost+=12;
+      if(hit&&rank(c)<998) continue;
+      if(!best||cost<best.cost) best={cost,r,name:c.name,x:cx,y:cy+6.5};
+    }
+    if(best) block.push([best.r,40]); return best}).filter(Boolean);
+}
 /* 旅の地図：歩いたところだけを描く（この先の町は、データにも入れない） */
 function map(){
   const M=DATA.map, g=s("svg",{viewBox:"0 0 1000 270",role:"img","aria-label":`旅の地図。いま${M.here.name}のあたり`});
@@ -85,8 +112,8 @@ function map(){
   if(x0>320) g.append(s("text",{x:Math.max(120,x0-215),y:152,"text-anchor":"middle","font-size":20,fill:"#4c7549","font-family":"Klee One","font-weight":600},"この先は、まだ雲のなか…"));
   g.append(s("path",{d:`M${x0} ${M.here.y} q-60 -34 -130 4`,fill:"none",stroke:"#fffdfc","stroke-width":5,"stroke-linecap":"round","stroke-dasharray":"0.1 13"}));
   if(M.path.length>1) g.append(s("path",{d:"M"+M.path.map(p=>p.join(" ")).join("L"),fill:"none",stroke:"#b93a58","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
-  M.cities.forEach((c,i)=>{g.append(s("circle",{cx:c.x,cy:c.y,r:6.5,fill:"#fffdfc",stroke:"#b93a58","stroke-width":3}));
-    g.append(s("text",{x:Math.min(950,c.x),y:c.y+(i%2?-18:32),"text-anchor":"middle","font-size":18,"font-weight":700,fill:"#4b2f35","font-family":"Zen Maru Gothic"},c.name))});
+  M.cities.forEach(c=>g.append(s("circle",{cx:c.x,cy:c.y,r:6.5,fill:"#fffdfc",stroke:"#b93a58","stroke-width":3})));
+  labels(M).forEach(l=>g.append(s("text",{class:"city",x:l.x,y:l.y,"text-anchor":"middle","font-size":18,"font-weight":700,fill:"#4b2f35","font-family":"Zen Maru Gothic"},l.name)));
   [...(M.stops||[])].sort((a,b)=>a.city-b.city).forEach(st=>{   /* 町の点を上にのせる */
     const n=st.ids.length, lab=`${st.name}で届いた便り（${n}通）`;
     const k=s("g",{class:"stop",tabindex:0,role:"button","aria-label":lab},s("title",{},lab),
@@ -96,6 +123,17 @@ function map(){
     g.append(k)});
   const f=s("g",{transform:`translate(${x0} ${M.here.y-4})`,"pointer-events":"none"},flower(19));g.append(f);
   return g;
+}
+/* 届いた便り：新しい3本は大きく、それより前は小さく並べて「もっと見る」で足す */
+function letters(){
+  const all=[...P].reverse(), rest=all.slice(3), KEY="sanpo-shown", out=[h("ul",{class:"list big"},all.slice(0,3).map(p=>h("li",{},card(p))))];
+  if(!rest.length) return out;
+  let n=12; try{n=Math.max(12,Number(sessionStorage.getItem(KEY))||0)}catch(e){}   /* 便りを読んで戻ったとき、開いた所をそのままにする */
+  const ul=h("ul",{class:"past"}), btn=h("button",{type:"button",class:"btn"}), box=h("div",{class:"morebox"},btn);
+  const small=p=>h("li",{},h("a",{href:`posts/${p.id}/`},h("img",{src:`posts/${p.id}/thumb.jpg`,alt:"",loading:"lazy",width:240,height:240}),h("span",{class:"d"},`${p.date} ・ ${p.place}`),h("span",{class:"t"},p.title)));
+  const draw=()=>{const from=ul.children.length; ul.append(...rest.slice(from,n).map(small)); const left=rest.length-ul.children.length; box.hidden=!left; btn.textContent=`もっと見る（あと${left}通）`; return from};
+  btn.onclick=()=>{n+=24; try{sessionStorage.setItem(KEY,n)}catch(e){} const from=draw(); ul.children[from].querySelector("a").focus({preventScroll:true})};
+  draw(); return [...out,h("h3",{class:"pasth"},"これまでの便り"),ul,box];
 }
 /* 地図の点を押したとき：1通ならその便りへ、何通もあれば地図の下に並べる */
 const picked=h("div",{class:"picked","aria-live":"polite"});
@@ -118,7 +156,7 @@ else{
     h("div",{class:"btns"},h("a",{class:"btn",href:`posts/${P[0].id}/`},"はじめから読む"),h("a",{class:"btn b",href:"#list"},"届いた便りを見る"))),card(last,true)));
   const box=DATA.map&&h("div",{class:"map",tabindex:0,role:"region","aria-label":"旅の地図（横に動かせます）"},map());
   if(box) app.append(h("section",{},h("h2",{},"旅の地図"),h("p",{class:"note"},"ふみが歩いたところだけ、地図にあらわれます。"),box,h("p",{class:"maphint"},"地図の点か、下のボタンを押すと、そこで届いた便りが見られます。"),h("ul",{class:"spots"},(DATA.map.stops||[]).map(st=>h("li",{},Object.assign(h("button",{type:"button","data-k":st.name,"aria-pressed":"false"},`${st.name}（${st.ids.length}通）`),{onclick:()=>pick(st)})))),picked,h("div",{class:"km"},h("span",{},"いま ",h("b",{},DATA.map.here.name)),h("span",{},"歩いた距離 ",h("b",{},`${num(DATA.map.km)}km`)))));
-  app.append(h("section",{id:"list"},h("h2",{},"届いた便り"),h("ul",{class:"list"},[...P].reverse().map(p=>h("li",{},card(p))))),about);
+  app.append(h("section",{id:"list"},h("h2",{},"届いた便り"),letters()),about);
   if(box) box.scrollLeft=DATA.map.here.x/1000*box.scrollWidth-box.clientWidth/2;
 }
 document.body.prepend(h("div",{class:"petals","aria-hidden":"true"},[6,19,34,48,63,77,92].map((x,i)=>h("i",{style:`left:${x}%;animation-duration:${17+i*5%13}s;animation-delay:-${i*4}s;scale:${.7+i%3*.25}`}))));
