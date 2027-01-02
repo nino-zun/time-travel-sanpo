@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>タイムトラベルさんぽ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@500&family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* 見た目のテーマ：ふみの旅の手帳
+   色：ふみの体のピンク／杏の花／柳の緑／アンテナの朱色
+   文字：見出し Kiwi Maru、本文 Zen Maru Gothic、しらべ帖は手書き風の Klee One
+   手帳の紙に見せるため、端末がダークモードでも明るい色のまま表示する */
+:root{color-scheme:light;
+  --bg:#fbe3df;--bg2:#f6cfcb;--ink:#4b2f35;--sub:#7d5a60;--card:#fffdfc;--line:#efcfcb;
+  --pink:#ee9f95;--petal:#f9d3d2;--rose:#b93a58;--leaf:#4c7549;--leaf2:#dfebcf;--ring:#cf4527}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.8 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Kiwi Maru","Zen Maru Gothic",serif;font-weight:500;line-height:1.35;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.band{position:relative;z-index:1;padding:clamp(22px,4vw,52px) max(4vw,16px)}
+
+/* 舞う花びら */
+.petals{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.petals i{position:absolute;top:-30px;width:15px;height:15px;background:#fff6f4;border-radius:85% 8% 85% 45%;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(90px,108vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){.petals{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 上の見出し */
+.top{position:relative;max-width:1080px;margin:0 auto 26px;padding-right:96px}
+.kicker{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--sub);font-weight:700}
+.pill{background:var(--rose);color:#fff;border-radius:999px;padding:1px 14px;font-size:13px}
+.top h1,.top p,.cap p,.bk p,.bk h3{word-break:auto-phrase}
+.top h1{font-size:clamp(32px,4.6vw,50px);margin-top:4px}
+.top p{margin:2px 0 0;color:var(--sub)}
+.sprig{position:absolute;right:0;top:2px;width:88px;height:88px}
+
+.wrap{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:clamp(24px,3.4vw,48px);max-width:1080px;margin:0 auto;align-items:start}
+@media (max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin-inline:auto}}
+
+/* スマホ */
+.phone{width:100%;max-width:430px;background:var(--pink);border-radius:40px;padding:9px;box-shadow:0 22px 44px -20px #b4606a99}
+.screen{background:var(--card);border-radius:32px;overflow:hidden}
+.status{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 20px 3px;font-size:12px;font-weight:700;color:var(--sub)}
+.status .sig{color:var(--rose)}
+.status svg{width:18px;height:18px}
+.apphead{display:flex;align-items:center;justify-content:space-between;padding:2px 18px 8px}
+.apphead b{font-family:"Kiwi Maru",serif;font-weight:500;font-size:19px}
+.apphead span{font-size:13px;color:var(--sub);font-weight:700}
+.who{display:flex;gap:12px;align-items:center;padding:8px 18px 14px}
+.ava{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;border:3px solid var(--petal)}
+.who .n{font-weight:700;line-height:1.3}
+.who .n small{font-weight:500;color:var(--sub);font-size:12px;margin-left:5px}
+.who .l{font-size:13px;color:var(--sub);line-height:1.4}
+
+/* 写真 */
+.fig{position:relative;aspect-ratio:1/1;margin:0 10px;border-radius:22px;background:var(--petal);overflow:hidden}
+.fig img{width:100%;height:100%;object-fit:cover;display:block}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.fig canvas:active{cursor:grabbing}
+.ai,.mode,.hint{position:absolute;background:#fffdfce8;color:var(--ink);border-radius:999px}
+.ai{right:10px;top:10px;font-size:11px;padding:1px 10px;pointer-events:none}
+.mode{left:10px;bottom:10px;min-height:44px;padding:4px 18px;border:0;font-size:14px;font-weight:700;cursor:pointer}
+.mode:hover{background:#fff}
+.hint{right:10px;bottom:17px;font-size:12px;padding:3px 12px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.hint.off{opacity:0}
+
+/* 本文 */
+.acts{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 18px 4px;align-items:center}
+.acts>svg{width:25px;height:25px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.acts>.liked{fill:var(--pink);stroke:var(--pink)}
+.acts .evbtn{margin:0 0 0 auto}
+.cap{padding:8px 18px 4px;font-size:15px;line-height:1.9}
+.cap p{margin:0 0 .9em}
+.bk{margin:0 0 1.5em}
+.bk h3{display:flex;gap:8px;align-items:center;font-size:17px;margin:0 0 4px}
+.bk h3 svg{width:38px;height:38px;flex:none}
+.bk p{margin:0}
+.evbtn{margin-top:8px;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:3px 15px;border-radius:999px;border:0;background:var(--bg);font-size:13px;font-weight:700;cursor:pointer}
+.evbtn:hover{background:var(--bg2)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tmr{background:var(--leaf2);border-radius:18px;padding:12px 16px}
+.tmr b{display:block;color:var(--leaf)}
+.hash{color:var(--rose);font-weight:700;font-size:14px;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:2px 16px;padding:0 18px 20px;font-size:13px;color:var(--sub)}
+.meta b{color:var(--ink)}
+
+.status span{white-space:nowrap}
+.hash span{display:inline-block}
+@media (max-width:420px){.status{font-size:11px;padding-inline:16px}.acts{column-gap:10px}.acts .evbtn{font-size:12px;padding-inline:12px}.note{padding-left:44px;padding-right:18px}}
+
+/* 右側：しらべ帖（手帳のページ） */
+.side{display:grid;gap:30px}
+.note{position:relative;background:var(--card) radial-gradient(circle,#f3dad7 1.2px,transparent 1.6px) 0 0/22px 22px;border-radius:10px 24px 24px 10px;padding:40px clamp(20px,3vw,36px) 28px clamp(40px,5vw,62px);box-shadow:0 16px 36px -24px #b4606a99}
+.note::before{content:"";position:absolute;left:14px;top:26px;bottom:26px;width:14px;background:radial-gradient(circle,var(--bg) 6px,transparent 6.6px) 0 0/14px 34px}
+.note::after{content:"";position:absolute;top:-13px;left:50%;width:132px;height:28px;translate:-50% 0;rotate:-2.5deg;
+  background:repeating-linear-gradient(90deg,#ffffff70 0 9px,transparent 9px 18px),repeating-linear-gradient(0deg,#ffffff70 0 9px,transparent 9px 18px),#ee9f95cc}
+.note h2,.route h2{font-size:clamp(23px,2.5vw,29px)}
+.note>p{margin:4px 0 18px;color:var(--sub);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;line-height:1.4;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--pink)}
+.chip[aria-pressed="true"]{background:var(--petal);border-color:var(--pink)}
+.ev{margin-top:22px;min-height:150px;font-family:"Klee One","Zen Maru Gothic",sans-serif;font-weight:600}
+.ev h3{font-size:21px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.lv{font-size:16px;border:2.5px solid;border-radius:9px;padding:0 11px;rotate:-4deg;background:var(--card)}
+.ev p{margin:10px 0 0;line-height:1.95}
+.ev .src{font-size:14px;color:var(--sub)}
+.srcs{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--sub)}
+.srcs a{color:var(--rose);text-underline-offset:4px;overflow-wrap:anywhere}
+.todo{padding:9px 14px;border-radius:12px;background:var(--petal);color:#8f2742;font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub);margin-top:22px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* 旅の進み具合 */
+.route{padding:0 clamp(4px,1vw,14px)}
+.route svg{display:block;width:100%;height:auto;overflow:visible;margin-top:2px}
+.rl{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.rl b{color:var(--ink)}
+/* 道のりのしおり：届いた便りを横に並べる */
+.shiori{margin:14px -4px 0;padding:4px 4px 12px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;list-style:none}
+.shiori li{flex:none;scroll-snap-align:center}
+.shiori a{display:flex;flex-direction:column;width:112px;background:var(--card);border-radius:16px;padding:6px 6px 8px;text-decoration:none;color:var(--ink);box-shadow:0 6px 14px -10px #4b2f3566}
+.shiori a:hover{background:var(--petal)}
+.shiori img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;background:var(--petal)}
+.shiori small{font-size:11px;color:var(--sub);font-weight:700;margin-top:5px;line-height:1.3}
+.shiori b{font-size:12.5px;line-height:1.35;font-weight:700}
+.shiori [aria-current]{background:var(--rose);color:#fff;pointer-events:none}
+.shiori [aria-current] small{color:#ffe9ea}
+.shiori-h{margin:16px 0 0;font-size:14px;font-weight:700;color:var(--sub)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0 6px max(0px,calc((100% - 1080px)/2));color:var(--sub);font-weight:700;font-size:14px;text-decoration:none}
+.home:hover{color:var(--rose)}
+.pn{max-width:1080px;margin:38px auto 0;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-weight:700}
+.pn a{display:inline-flex;align-items:center;min-height:48px;padding:6px 24px;border-radius:99px;background:var(--card);color:var(--ink);text-decoration:none}
+.pn a:hover{background:var(--petal)}
+.foot{max-width:1080px;margin:34px auto 0;font-size:13px;color:var(--sub)}
+.err{max-width:640px;margin:40px auto;padding:20px;background:var(--card);border-radius:16px}
+</style>
+</head>
+<body>
+<div class="band" id="app"><p class="err">投稿を読み込んでいます…</p></div>
+<!-- 360°表示に使う three.js（読めなくても、ふつうの画像で表示される） -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+<script>
+/* ===== 投稿データ（scripts/build_post.py がここに入れる） ===== */
+const POST = {"day": 2, "delivered": "2027年1月2日", "place": "長安・西市", "era": "開元23年 正月二日", "clock": "12:30", "flower": "杏の花", "image": {"src": "pano.jpg", "type": "pano", "view_lon": 188, "view_lat": 2, "view_fov": 215, "planet_rot": -4, "planet_zoom": 2.15, "alt": "晴れた正午の市場で、ふみが笑顔で手をひろげている360°写真。左に器のお店、右にはかりで穀物をはかる役人と西から来た商人、奥に太鼓の楼。（AIによるイメージ）", "cards": ["pano", "fumi"]}, "intro": "長安でいちばんわくわくする場所、西市に来ました〜。朝いちばんに着いたのに、門がぴったり閉まってる。（…早すぎた？）", "surprises": [{"title": "開店は、正午。太鼓300回", "text": "太鼓が300回鳴ったら、みんないっせいに中へ！　日がしずむ少し前には、こんどは鉦（かね）が300回。それで閉店です。（半日しか開かないの…！？）", "cards": ["open"]}, {"title": "値段は、3段階", "text": "市場のお役人が、品物を見て、「上中下」に分けて値段をきめるんです。わたしもじーっと見られました。（…上だといいな）", "cards": ["price"]}, {"title": "にせものは、ぼっしゅう！", "text": "まがいものを売ったら、取り上げられちゃうみたい。しかも弓や刀には、作った人の名前を書く決まり。（生産者の顔が見えるやつ…！）", "cards": ["fake"]}], "closing": "ぴかぴかの器も、きれいな布も、知らないにおいも、ぜんぶ「はじめまして」。あなたなら、なにから見る？", "tomorrow": "おなかがすいてきました。でも、わたし…お金を持ってない！", "hashtags": ["タイムトラベルさんぽ", "ふみさんぽ", "長安", "西市"], "distance": {"today_km": 0, "total_km": 0}, "evidence": [{"id": "open", "title": "市場が開くのは、正午から", "label": "有力", "body": "役所のきまりの本に、市は正午に太鼓を300回打って人が集まり、日が入る少し前に鉦を300回打って人が散る、とあります。市の外の町なかに、ほかの時間も開いていた店があったかもしれません。お正月の二日に市が開いていたかどうかは、わかりません。", "sources": [{"title": "唐六典", "detail": "巻20 両京諸市署（738年ごろの役所のきまりの本）", "url": "https://zh.wikisource.org/wiki/%E5%94%90%E5%85%AD%E5%85%B8/%E5%8D%B720"}]}, {"id": "price", "title": "値段を3つに分ける、市の役人", "label": "有力", "body": "同じ本に、市の役人は品物を見くらべ、「精（上）・次（中）・粗（下）」の3つの値段でそろえる、とあります。役所が物を買うときは、中の値段を使いました。町の人の買い物すべてが、役人の決めた値段だったとは限りません。", "sources": [{"title": "唐六典", "detail": "巻20 両京諸市署（738年ごろの役所のきまりの本）", "url": "https://zh.wikisource.org/wiki/%E5%94%90%E5%85%AD%E5%85%B8/%E5%8D%B720"}]}, {"id": "fake", "title": "にせものと、名前のルール", "label": "有力", "body": "同じ本に、にせものや質の悪い物は没収、長さや幅が足りない布などは持ち主に返す、とあります。弓矢や長い刀は、役所が見本を作り、職人の名前を書いてから売ることになっていました。", "sources": [{"title": "唐六典", "detail": "巻20 両京諸市署（738年ごろの役所のきまりの本）", "url": "https://zh.wikisource.org/wiki/%E5%94%90%E5%85%AD%E5%85%B8/%E5%8D%B720"}]}, {"id": "pano", "title": "この画像について", "label": "推測", "body": "AIによるイメージです。西市があったことや、道・みぞ・井戸の跡は発掘で確かめられていますが、お店や太鼓の楼の形、人の服の細かいところは想像です。ふみと自撮り棒は、現代から来たものです。", "sources": [{"title": "大唐西市博物館の紹介", "author": "China Daily", "url": "https://govt.chinadaily.com.cn/s/201812/07/WS64747506498ea274927bc085/tang-west-market-museum.html"}]}, {"id": "fumi", "title": "ふみ", "label": "フィクション", "body": "現代から来た、ぬいぐるみのようなスマホ型ロボット。圏外なのに、なぜか「あなた」にだけメッセージが届きます。"}], "ig_approved": "2026-12-14", "story_approved": "2026-12-31", "title": "お昼まで開かない市場", "nav": {"home": "../../", "prev": "../day01-3/", "next": null, "all": [{"id": "day01-1", "date": "1/1", "place": "？？？", "title": "ここ、どこ？"}, {"id": "day01-2", "date": "1/1", "place": "唐の都", "title": "西のほうから"}, {"id": "day01-3", "date": "1/1", "place": "長安", "title": "決めました"}, {"id": "day02", "date": "1/2", "place": "長安", "title": "お昼まで開かない市場", "here": true}]}, "avatar": "../../avatar.png"};
+/* ===== ここまで ===== */
+
+const LV = {"確実":"#3a7355","有力":"#3a6a9e","推測":"#90601a","伝承":"#7a4f96","フィクション":"#b93a58"};
+const LV_TEXT = {"確実":"発掘調査・一次資料で裏づけがある","有力":"研究の通説、複数の資料で支持されている","推測":"間接的な資料からの想像","伝承":"後世の記録や言い伝え","フィクション":"キャラクターや創作エピソード"};
+
+/* 要素を作る小さな道具（文字は必ず textContent で入れる） */
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v==null || v===false) continue;
+    if (k==="class") el.className = v;
+    else if (k==="style") el.setAttribute("style", v);
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v===true ? "" : v);
+  }
+  for (const c of kids.flat()){ if (c==null||c===false) continue; el.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return el;
+}
+const svg = (cls, d) => { const s = document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("viewBox","0 0 24 24"); s.setAttribute("aria-hidden","true"); if(cls) s.setAttribute("class",cls); const p=document.createElementNS("http://www.w3.org/2000/svg","path"); p.setAttribute("d",d); s.append(p); return s; };
+/* 絵（SVG）を作る道具と、杏の花（花びら5枚。ふみのアンテナと同じ花） */
+function sv(tag, attrs, ...kids){
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k,v] of Object.entries(attrs||{})) el.setAttribute(k, v);
+  el.append(...kids); return el;
+}
+function blossom(label, color="#f4b6b4"){
+  const g = sv("g",{});
+  for (let i=0;i<5;i++) g.append(sv("ellipse",{cx:0,cy:-6.4,rx:4.9,ry:5.4,fill:color,transform:`rotate(${i*72})`}));
+  if (label) g.append(sv("circle",{r:5.2,fill:"#fffdfc"}), sv("text",{y:2.9,"text-anchor":"middle","font-size":8,"font-weight":700,fill:"#b93a58","font-family":"Zen Maru Gothic"}, label));
+  else g.append(sv("circle",{r:2.6,fill:"#fffdfc",stroke:"#cf4527","stroke-width":1.3}));
+  return g;
+}
+const blossomIcon = label => sv("svg",{viewBox:"-12.5 -12.5 25 25","aria-hidden":"true"}, blossom(label));
+const num = n => Number(n||0).toLocaleString("ja-JP");
+
+function render(P){
+  const cards = P.evidence || [];
+  const byId = Object.fromEntries(cards.map(c=>[c.id,c]));
+  const dayLabel = P.sample ? "サンプル" : `第${P.day}回`;
+  document.title = `${P.title||dayLabel+" "+P.place}｜タイムトラベルさんぽ`;
+
+  /* ふみのしらべ帖（考証メモ）を表示する */
+  const ev = h("div",{class:"ev","aria-live":"polite"});
+  const chips = h("div",{class:"chips"}, cards.map(c =>
+    h("button",{class:"chip","data-id":c.id,"aria-pressed":"false",onclick:()=>show(c.id)},
+      h("span",{class:"dot",style:`background:${LV[c.label]||"#888"}`}), c.title)));
+  function show(id, scroll){
+    const c = byId[id]; if(!c) return;
+    ev.replaceChildren(...[
+      h("h3",{}, c.title, h("span",{class:"lv",style:`color:${LV[c.label]||"#666"}`}, c.label)),
+      h("p",{}, c.body),
+      (c.sources||[]).length ? h("ul",{class:"srcs","aria-label":"出典"}, c.sources.map(srcItem)) : null,
+      c.source ? h("p",{class:"src"}, c.source) : null,
+      c.todo ? h("p",{class:"todo"}, `要確認：${c.todo}`) : null].filter(Boolean));
+    chips.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.id===id)));
+    if (scroll && matchMedia("(max-width:820px)").matches) evPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  /* 出典1つ分：📖 資料名（著者）詳細 ／ リンク */
+  function srcItem(s){
+    const name = [s.title, s.author ? `（${s.author}）` : "", s.detail ? ` ${s.detail}` : ""].join("");
+    const ok = s.url && /^https?:\/\//.test(s.url);
+    return h("li",{}, "出典：", ok ? h("a",{href:s.url,target:"_blank",rel:"noopener noreferrer"}, name) : name);
+  }
+  const evBtn = (id, prefix) => h("button",{class:"evbtn",type:"button",onclick:()=>show(id,true)},
+    h("span",{class:"dot",style:`background:${LV[byId[id].label]||"#888"}`}), `${prefix}：${byId[id].label}`);
+
+  /* 投稿本文 */
+  const cap = h("div",{class:"cap"},
+    P.intro ? h("p",{}, P.intro) : null,
+    (P.surprises||[]).map((s,i) => h("section",{class:"bk"},
+      h("h3",{"aria-label":`びっくり${i+1}：${s.title}`}, blossomIcon(String(i+1)), h("span",{}, s.title)),
+      h("p",{}, s.text),
+      (s.cards||[]).filter(id=>byId[id]).map(id =>
+        evBtn(id, "しらべ帖")))),
+    P.tomorrow ? h("p",{class:"tmr"}, h("b",{},"つぎのよてい"), P.tomorrow) : null,
+    P.closing ? h("p",{}, P.closing) : null,
+    (P.hashtags||[]).length ? h("p",{class:"hash"}, P.hashtags.flatMap(t=>[h("span",{},"#"+t)," "])) : null);
+
+  /* 画像（360°画像なら、あとで pano() がタイニープラネットに置きかえる） */
+  const fig = h("div",{class:"fig"},
+    P.image ? h("img",{src:P.image.src,alt:P.image.alt||"",loading:"eager"}) : null,
+    h("span",{class:"ai"},"AIによるイメージ"));
+
+  const D = P.distance || {};
+  const phone = h("article",{class:"phone","aria-label":"ふみからの投稿"},
+    h("div",{class:"screen"},
+      h("div",{class:"status"}, h("span",{}, P.clock||""), h("span",{class:"sig"},"圏外 ・ なぜか届きました"), blossomIcon()),
+      h("div",{class:"apphead"}, h("b",{},"とどくタイムライン"), h("span",{}, P.sample ? "SAMPLE" : `DAY ${P.day}`)),
+      h("div",{class:"who"},
+        h("img",{class:"ava",src:P.avatar||"avatar.png",alt:"ふみのアイコン",width:44,height:44}),
+        h("div",{}, h("div",{class:"n"},"ふみ", h("small",{},"@FMI")), h("div",{class:"l"}, `${P.place} ／ ${P.era}`))),
+      fig,
+      h("div",{class:"acts"},
+        svg("liked","M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"),
+        svg("","M4 5h16v11H9l-5 4z"), svg("","M4 12l16-8-6 16-2-6z"),
+        ((P.image||{}).cards||[]).filter(id=>byId[id]).slice(0,1).map(id => evBtn(id, "画像のしらべ帖"))),
+      cap,
+      h("div",{class:"meta"},
+        h("span",{}, "今回の移動 ", h("b",{}, `${num(D.today_km)}km`)),
+        h("span",{}, "累計 ", h("b",{}, `${num(D.total_km)}km`)),
+        P.flower ? h("span",{}, `アンテナの花：${P.flower}`) : null)));
+
+  const evPanel = h("section",{class:"note",id:"evidence"},
+    h("h2",{},"ふみのしらべ帖"),
+    h("p",{},"投稿に出てくる話が「どこまで本当か」を、ふみが調べて書きとめています。ラベルは5つ、出典つきです。"),
+    chips, ev,
+    h("div",{class:"legend"}, Object.entries(LV).map(([k,v]) => h("span",{title:LV_TEXT[k]}, h("i",{class:"dot",style:`background:${v}`}), k))));
+
+  const pct = D.goal_km ? Math.min(100, (D.total_km||0)/D.goal_km*100) : 0;
+  const PATH = "M14 62 C58 8 98 92 150 54 S238 6 306 36";
+  const line = sv("path",{d:PATH,fill:"none",stroke:"#fffdfc","stroke-width":5,"stroke-linecap":"round","stroke-dasharray":"0.1 10"});
+  const walked = sv("path",{d:PATH,fill:"none",stroke:"#b93a58","stroke-width":4,"stroke-linecap":"round",pathLength:100,"stroke-dasharray":`${pct} 200`});
+  const here = blossom("", "#ee9f95");
+  const map = sv("svg",{viewBox:"0 0 320 92",role:"img","aria-label":`${D.goal_name||"ゴール"}まで ${pct.toFixed(1)}%`}, line, walked, sv("circle",{cx:306,cy:36,r:6,fill:"#fffdfc",stroke:"#b93a58","stroke-width":2.5}), here);
+  const route = h("section",{class:"route"},
+    h("h2",{},"旅の進み具合"), map,
+    h("div",{class:"rl"}, h("span",{}, "歩いた距離 ", h("b",{}, `${num(D.total_km)}km`)), h("span",{}, D.goal_km ? `${D.goal_name||"ゴール"}まで 約${num(D.goal_km)}km（概算）` : "ゴールは、まだわからない")),
+    P.nav && P.nav.all && P.nav.all.length > 1 ? h("p",{class:"shiori-h"},"道のりから、ほかの便りへ（横にすべらせてね）") : null,
+    P.nav && P.nav.all && P.nav.all.length > 1 ? h("ol",{class:"shiori","aria-label":"届いた便り"}, P.nav.all.map(x =>
+      h("li",{}, h("a",{href:x.here ? "#" : `../${x.id}/`, ...(x.here ? {"aria-current":"page"} : {})},
+        h("img",{src:`../${x.id}/thumb.jpg`,alt:"",loading:"lazy",width:100,height:100}),
+        h("small",{}, `${x.date}・${x.place}`), h("b",{}, x.title))))) : null);
+
+  document.getElementById("app").replaceChildren(...[
+    P.nav ? h("a",{class:"home",href:P.nav.home},"← タイムトラベルさんぽ 一覧へ") : null,
+    h("header",{class:"top"},
+      h("div",{class:"kicker"}, h("span",{class:"pill"}, dayLabel), `${P.era}`),
+      h("h1",{}, P.title||P.place),
+      h("p",{},P.era==="？？？" ? "なぜかあなたのスマホにだけ届く旅の投稿" : "唐の時代から、なぜかあなたのスマホにだけ届く旅の投稿"),
+      sv("svg",{class:"sprig",viewBox:"0 0 88 88","aria-hidden":"true"},
+        sv("path",{d:"M86 4 C66 18 46 34 12 78 M54 29 C50 44 56 56 62 66",fill:"none",stroke:"#8d6258","stroke-width":2.4,"stroke-linecap":"round"}),
+        ...[[36,50,1.15],[62,66,.85],[58,24,.95],[14,77,.6],[80,9,.55]].map(([x,y,k]) => { const b = blossom(); b.setAttribute("transform",`translate(${x} ${y}) scale(${k})`); return b; }))),
+    h("div",{class:"wrap"}, phone, h("aside",{class:"side"}, evPanel, route)),
+    P.nav ? h("nav",{class:"pn","aria-label":"前後の投稿"}, P.nav.prev ? h("a",{href:P.nav.prev},"← 前の便り") : h("span",{}), P.nav.next ? h("a",{href:P.nav.next},"次の便り →") : h("span",{},"つぎの便りを、おたのしみに")) : null,
+    h("p",{class:"foot"},
+      `届いた日 ${P.delivered||""} ・ 画像はAIによるイメージです。しらべ帖のラベル：確実＝発掘・一次資料、有力＝研究の通説、推測＝間接資料からの想像、伝承＝後世の記録、フィクション＝創作。`)].filter(Boolean));
+
+  /* しおりは、いまの便りが真ん中に来るようにする */
+  const cur = document.querySelector('.shiori [aria-current]');
+  if (cur) { const box = cur.closest('.shiori'); box.scrollLeft = cur.parentNode.offsetLeft - box.clientWidth/2 + cur.parentNode.offsetWidth/2; }
+  /* いまいる場所に花を置く */
+  const pt = line.getPointAtLength(line.getTotalLength()*pct/100);
+  here.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
+  /* 舞う花びら */
+  document.body.prepend(h("div",{class:"petals","aria-hidden":"true"}, [6,19,34,48,63,77,92].map((x,i) =>
+    h("i",{style:`left:${x}%;animation-duration:${17+i*5%13}s;animation-delay:-${i*4}s;scale:${.7+i%3*.25}`}))));
+
+  if (cards.length) show(cards[P.era==="？？？" ? cards.length-1 : 0].id);   // 「？？？」の回は、答えの書いてあるカードを最初に開かない
+  if (P.image && P.image.type === "pano") pano(fig, P.image);
+}
+
+/* ===== 360°画像の表示 =====
+   ふだん：タイニープラネット（足もとを中心に、景色を小さな星のように丸めた表示）。左右ドラッグで回る。
+   ボタン：360°ビュー（球の内側に画像を貼って、真ん中から見回す）。
+   three.js が読めないときや WebGL が使えないときは、ふつうの画像のまま。 */
+function pano(fig, I){
+  if (!window.THREE) return;
+  const T = THREE;
+  let r;
+  try { r = new T.WebGLRenderer({antialias:true}); } catch(e){ return; }
+  new T.TextureLoader().load(I.src, tex => {
+    tex.generateMipmaps = false; tex.minFilter = T.LinearFilter;
+    const img = fig.querySelector("img");
+    const cv = r.domElement;
+    cv.setAttribute("role","img");
+    cv.setAttribute("aria-label", I.alt || "360°画像");
+    fig.prepend(cv);
+    if (img) img.hidden = true;
+
+    /* タイニープラネット（立体射影） */
+    const tpScene = new T.Scene(), tpCam = new T.OrthographicCamera(-1,1,1,-1,0,1);
+    const tp = new T.ShaderMaterial({
+      uniforms:{map:{value:tex}, rot:{value:(I.planet_rot||0)*Math.PI/180}, zoom:{value:I.planet_zoom||2.6}},
+      vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position,1.0); }",
+      fragmentShader:`uniform sampler2D map; uniform float rot; uniform float zoom; varying vec2 vUv;
+        const float PI = 3.141592653589793;
+        void main(){
+          vec2 p = (vUv - 0.5) * 2.0;
+          float phi = 2.0 * atan(length(p) * zoom);
+          float u = fract((rot - atan(p.y, p.x)) / (2.0 * PI) + 0.75);
+          gl_FragColor = texture2D(map, vec2(u, phi / PI));
+        }`});
+    tpScene.add(new T.Mesh(new T.PlaneGeometry(2,2), tp));
+
+    /* 360°ビュー：広角でも形がくずれにくい「立体射影」で、向いている方向を広く映す
+       （ふつうの遠近法だと、引くほど端が大きく伸びてしまうため） */
+    const vw = new T.ShaderMaterial({
+      uniforms:{map:{value:tex}, lon:{value:0}, lat:{value:0}, k:{value:1}, aspect:{value:1}},
+      vertexShader:"varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position,1.0); }",
+      fragmentShader:`uniform sampler2D map; uniform float lon; uniform float lat; uniform float k; uniform float aspect; varying vec2 vUv;
+        const float PI = 3.141592653589793;
+        void main(){
+          vec2 p = (vUv - 0.5) * 2.0 * k;
+          p.x *= aspect;
+          float rr = length(p);
+          float th = 2.0 * atan(rr);                      // 向いている方向からの角度
+          vec2 dir = rr > 0.0 ? p / rr : vec2(0.0);
+          vec3 f = vec3(cos(lat)*cos(lon), sin(lat), cos(lat)*sin(lon));
+          vec3 rt = normalize(vec3(-sin(lon), 0.0, cos(lon)));
+          vec3 up = cross(rt, f);
+          vec3 d = normalize(rt*sin(th)*dir.x + up*sin(th)*dir.y + f*cos(th));
+          float u = fract(atan(d.z, d.x) / (2.0 * PI));
+          float v = 0.5 + asin(clamp(d.y, -1.0, 1.0)) / PI;
+          gl_FragColor = texture2D(map, vec2(u, v));
+        }`});
+    const vScene = new T.Scene();
+    vScene.add(new T.Mesh(new T.PlaneGeometry(2,2), vw));
+
+    /* 最初の向き・引き具合（post.json の image で決める。fov＝画面の横はばに入る角度） */
+    const start = {lon: I.view_lon ?? 0, lat: I.view_lat ?? 0, fov: I.view_fov ?? 140};
+    let lon, lat, fov, is360 = I.start !== "planet", drag = null, dirty = true;
+
+    const hint = h("span",{class:"hint"});
+    const btn = h("button",{class:"mode",type:"button",onclick:()=>{ is360 = !is360; apply(); }});
+    fig.append(hint, btn);
+    function apply(){
+      fig.classList.toggle("on360", is360);
+      btn.textContent = is360 ? "小さな星で見る" : "360°にもどる";
+      hint.textContent = is360 ? "ドラッグで見回せます" : "ドラッグで回せます";
+      hint.classList.remove("off"); setTimeout(()=>hint.classList.add("off"), 3000);
+      if (is360){ lon = start.lon; lat = start.lat; fov = start.fov; }
+      dirty = true;
+    }
+    apply();
+    /* 向き合わせ用（開発者ツールから view(向き, 上下, 横はばの角度) で試せる） */
+    window.view = (a, b, f) => { lon = a; lat = b ?? lat; fov = f ?? fov; dirty = true; };
+
+    cv.addEventListener("pointerdown", e => {
+      drag = {x:e.clientX, y:e.clientY, lon, lat, rot:tp.uniforms.rot.value};
+      cv.setPointerCapture(e.pointerId);
+      hint.classList.add("off");
+    });
+    cv.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, s = fov / (fig.clientWidth || 400);
+      if (is360){ lon = drag.lon - dx*s; lat = Math.max(-85, Math.min(85, drag.lat + dy*s)); }
+      else tp.uniforms.rot.value = drag.rot - dx*0.01;
+      dirty = true;
+    });
+    const end = () => drag = null;
+    cv.addEventListener("pointerup", end);
+    cv.addEventListener("pointercancel", end);
+    cv.addEventListener("wheel", e => {
+      if (!is360 || !e.ctrlKey) return;   // ふつうのスクロールはページを動かす
+      e.preventDefault();
+      fov = Math.max(60, Math.min(200, fov + e.deltaY*0.6)); dirty = true;
+    }, {passive:false});
+
+    (function loop(){
+      const w = fig.clientWidth, hh = fig.clientHeight, dpr = Math.min(devicePixelRatio||1, 2);
+      if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(hh*dpr)){
+        r.setPixelRatio(dpr); r.setSize(w, hh, false); dirty = true;
+      }
+      if (dirty){
+        if (is360){
+          const D = Math.PI/180;
+          vw.uniforms.lon.value = lon*D; vw.uniforms.lat.value = lat*D;
+          vw.uniforms.aspect.value = w/hh;
+          vw.uniforms.k.value = Math.tan(fov*D/4) / (w/hh);
+          r.render(vScene, tpCam);
+        } else r.render(tpScene, tpCam);
+        dirty = false;
+      }
+      requestAnimationFrame(loop);
+    })();
+  }, undefined, () => {});
+}
+
+if (POST) addEventListener("DOMContentLoaded", () => render(POST));
+else document.getElementById("app").replaceChildren(h("p",{class:"err"},"投稿データが入っていません（テンプレートのままです）。scripts/build_post.py でページを作ってください。"));
+</script>
+</body>
+</html>

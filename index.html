@@ -76,7 +76,7 @@ h2{font-size:clamp(25px,3vw,34px)}
 <body>
 <main id="app"></main>
 <script>
-const DATA = {"posts": [{"id": "day01-1", "date": "1月1日", "clock": "0:10", "place": "？？？", "title": "ここ、どこ？", "day": 1}, {"id": "day01-2", "date": "1月1日", "clock": "6:00", "place": "唐の都・長安", "title": "西のほうから", "day": 1}, {"id": "day01-3", "date": "1月1日", "clock": "10:00", "place": "長安・朱雀大街", "title": "決めました", "day": 1}], "map": {"stops": [{"name": "長安", "ids": ["day01-1", "day01-2", "day01-3"], "city": true, "x": 956.7, "y": 189.7}], "path": [[956.7, 189.7]], "cities": [{"name": "長安", "x": 956.7, "y": 189.7}], "here": {"name": "長安", "x": 956.7, "y": 189.7}, "km": 0}};
+const DATA = {"posts": [{"id": "day01-1", "date": "1月1日", "clock": "0:10", "place": "？？？", "title": "ここ、どこ？", "day": 1}, {"id": "day01-2", "date": "1月1日", "clock": "6:00", "place": "唐の都・長安", "title": "西のほうから", "day": 1}, {"id": "day01-3", "date": "1月1日", "clock": "10:00", "place": "長安・朱雀大街", "title": "決めました", "day": 1}, {"id": "day02", "date": "1月2日", "clock": "12:30", "place": "長安・西市", "title": "お昼まで開かない市場", "day": 2}], "map": {"stops": [{"name": "長安", "ids": ["day01-1", "day01-2", "day01-3", "day02"], "city": true, "x": 956.7, "y": 189.7}], "path": [[956.7, 189.7]], "cities": [{"name": "長安", "x": 956.7, "y": 189.7}], "here": {"name": "長安", "x": 956.7, "y": 189.7}, "km": 0}};
 const NS="http://www.w3.org/2000/svg";
 function h(t,a,...k){const e=document.createElement(t);for(const[x,v]of Object.entries(a||{}))if(v!=null)x==="class"?e.className=v:e.setAttribute(x,v);e.append(...k.flat().filter(c=>c!=null));return e}
 function s(t,a,...k){const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);e.append(...k);return e}
